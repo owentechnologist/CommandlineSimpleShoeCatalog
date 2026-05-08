@@ -416,7 +416,8 @@ public class ProductCatalogImpl implements ProductCatalogue{
         byte[] imagePayload = null;
         try{
             String[] imageParts = filePath.split("[.]");
-            BufferedImage img = ImageIO.read(new File(filePath));
+            //BufferedImage img = ImageIO.read(new File(filePath));
+            BufferedImage img = ImageIO.read(getClass().getClassLoader().getResourceAsStream(filePath.replaceFirst("^\\./", "")));
             outs = new ByteArrayOutputStream();
             ImageIO.write( img, imageParts[1], outs );
             outs.flush();

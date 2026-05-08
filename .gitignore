@@ -1,2 +1,13 @@
 # Project exclude paths
 /out/
+.idea/
+*.iml
+*.log
+*.class
+*.jar
+*.war
+*.ear
+target/
+build/
+dist/
+*.db
