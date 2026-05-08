@@ -1,7 +1,10 @@
 package com.redislabs.sa.newbie;
 
 import redis.clients.jedis.*;
+import redis.clients.jedis.params.ScanParams;
 import redis.clients.jedis.params.ZAddParams;
+import redis.clients.jedis.resps.ScanResult;
+import redis.clients.jedis.resps.Tuple;
 
 import javax.imageio.ImageIO;
 import java.awt.image.BufferedImage;
@@ -113,7 +116,7 @@ public class ProductCatalogImpl implements ProductCatalogue{
             p.setId(Long.valueOf(prodID));
             pArr.add(p);
         }
-        return (Product[])pArr.toArray();
+        return pArr.toArray(new Product[0]);
     }
 
     @Override
@@ -134,7 +137,7 @@ public class ProductCatalogImpl implements ProductCatalogue{
             Long ct = jedis.zcard(zKey);
             view.presentMessage("there are "+ct+" images available for ID "+prodID);
             Double imageID = Double.valueOf((String)view.promptWithMessage("Please enter the number of the image you would like to see... (from 1 to "+ct+") "));
-            Set<String> s =  jedis.zrangeByScore(zKey,imageID,imageID);
+            List<String> s = jedis.zrangeByScore(zKey,imageID,imageID);
             byte[] image = Base64.getDecoder().decode((String)s.toArray()[0]);
             view.showImage(image);
         }
@@ -543,7 +546,7 @@ public class ProductCatalogImpl implements ProductCatalogue{
 //            for(int cc=0;cc<cats.length;cc++){
 //                bakedKeys[cc] = props.getProperty("keys_prefix")+"s:"+cats[cc];
 //            }
-            catMembers = jedis.sunion((String[]) bakedKeys.toArray());
+            catMembers = jedis.sunion(bakedKeys.toArray(new String[0]));
         }else {
             catMembers = jedis.smembers(keysPrefix+ "s:" + cx.getUserResponse());
         }
