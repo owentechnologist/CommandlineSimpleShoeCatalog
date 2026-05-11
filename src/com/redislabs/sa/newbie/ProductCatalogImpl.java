@@ -416,12 +416,13 @@ public class ProductCatalogImpl implements ProductCatalogue{
         byte[] imagePayload = null;
         try{
             String[] imageParts = filePath.split("[.]");
-            //BufferedImage img = ImageIO.read(new File(filePath));
-            BufferedImage img = ImageIO.read(getClass().getClassLoader().getResourceAsStream(filePath.replaceFirst("^\\./", "")));
-            outs = new ByteArrayOutputStream();
-            ImageIO.write( img, imageParts[1], outs );
-            outs.flush();
-            imagePayload = outs.toByteArray();
+            BufferedImage img = ImageIO.read(getClass().getClassLoader().getResourceAsStream(filePath));
+            if (img != null) {
+                outs = new ByteArrayOutputStream();
+                ImageIO.write( img, imageParts[1], outs );
+                outs.flush();
+                imagePayload = outs.toByteArray();
+            }
         }catch(IOException e){
             System.out.println("yup: "+e.getMessage());
             e.printStackTrace();
@@ -587,7 +588,10 @@ public class ProductCatalogImpl implements ProductCatalogue{
             for(int x=0; x < fields.length; x++){
                 m.put((""+fields[x]).getBytes(),p.getProperty(numOfProducts+"."+fields[x]).getBytes());
             }
-            m.put(("primary_image").getBytes(),packImageFromFile(props.getProperty(numOfProducts+".imagePath")));
+            byte[] imageBytes = packImageFromFile(props.getProperty(numOfProducts+".imagePath"));
+            if (imageBytes != null) {
+                m.put(("primary_image").getBytes(), imageBytes);
+            }
             //System.out.println(("product:"+p.getProperty(numOfProducts+".name")));
 
             //add product as hash to redis:
